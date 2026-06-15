@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz App</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .quiz-container {
+    background: white;
+    width: 600px;
+    max-width: 100%;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+
+  h2 {
+    margin-bottom: 20px;
+  }
+
+  #answer-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .answer-btn {
+    padding: 12px;
+    border: none;
+    background: #e7e7e7;
+    cursor: pointer;
+    border-radius: 5px;
+    text-align: left;
+    font-size: 16px;
+  }
+
+  .answer-btn:hover:not(:disabled) {
+    background: #d8d8d8;
+  }
+
+  .correct {
+    background: #4caf50;
+    color: white;
+  }
+
+  .wrong {
+    background: #f44336;
+    color: white;
+  }
+
+  #next-btn,
+  #restart-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    cursor: pointer;
+    border: none;
+    background: #2196f3;
+    color: white;
+    border-radius: 5px;
+  }
+
+  #next-btn {
+    display: none;
+  }
+
+  #result-screen {
+    display: none;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+
+  <div id="quiz-screen">
+    <h2 id="question">Question</h2>
+
+    <div id="answer-buttons"></div>
+
+    <button id="next-btn">Next Question</button>
+  </div>
+
+  <div id="result-screen">
+    <h2>Quiz Finished!</h2>
+
+    <p id="score-text"></p>
+
+    <button id="restart-btn">Restart Quiz</button>
+  </div>
+
+</div>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+
+  const questions = [
+    {
+      question: "Which animal is known as the 'King of the Jungle'?",
+      answers: [
+        "Lion",
+        "Tiger",
+        "Elephant",
+        "Giraffe"
+      ],
+      correct: 0
+    },
+    {
+      question: "How many days are in a week?",
+      answers: [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      correct: 2
+    },
+    {
+      question: "Which keyword creates a variable?",
+      answers: [
+        "loop",
+        "function",
+        "const",
+        "event"
+      ],
+      correct: 2
+    },
+    {
+      question: "what is the largest ocean in the world?",
+      answers: [
+        "Atlantic Ocean",
+        "Indian Ocean",
+        "Pacific Ocean",
+        "Arctic Ocean"
+      ],
+      correct: 2
+    },
+    {
+      question: "Which planet is known as the 'Red Planet'?",
+      answers: [
+        "Venus",
+        "Mars",
+        "Jupiter",
+        "Saturn"
+      ],
+      correct: 1
+    }
+  ];
+
+  const questionElement = document.getElementById('question');
+  const answerButtons = document.getElementById('answer-buttons');
+  const nextBtn = document.getElementById('next-btn');
+
+  const quizScreen = document.getElementById('quiz-screen');
+  const resultScreen = document.getElementById('result-screen');
+
+  const scoreText = document.getElementById('score-text');
+  const restartBtn = document.getElementById('restart-btn');
+
+  let currentQuestion = 0;
+  let score = 0;
+
+  function loadQuestion() {
+
+    nextBtn.style.display = 'none';
+
+    answerButtons.innerHTML = '';
+
+    const current = questions[currentQuestion];
+
+    questionElement.textContent = current.question;
+
+    current.answers.forEach((answer, index) => {
+
+      const button = document.createElement('button');
+
+      button.textContent = answer;
+
+      button.classList.add('answer-btn');
+
+      button.addEventListener('click', function() {
+        selectAnswer(button, index);
+      });
+
+      answerButtons.appendChild(button);
+
+    });
+  }
+
+  function selectAnswer(button, index) {
+
+    const current = questions[currentQuestion];
+
+    const allButtons =
+      answerButtons.querySelectorAll('button');
+
+    allButtons.forEach(btn => {
+      btn.disabled = true;
+    });
+
+    if(index === current.correct) {
+
+      button.classList.add('correct');
+
+      score++;
+
+    } else {
+
+      button.classList.add('wrong');
+
+      allButtons[current.correct]
+        .classList.add('correct');
+    }
+
+    nextBtn.style.display = 'block';
+  }
+
+  nextBtn.addEventListener('click', function() {
+
+    currentQuestion++;
+
+    if(currentQuestion < questions.length) {
+
+      loadQuestion();
+
+    } else {
+
+      showResults();
+
+    }
+
+  });
+
+  function showResults() {
+
+    quizScreen.style.display = 'none';
+
+    resultScreen.style.display = 'block';
+
+    scoreText.textContent =
+      `You scored ${score} out of ${questions.length}`;
+  }
+
+  restartBtn.addEventListener('click', function() {
+
+    currentQuestion = 0;
+
+    score = 0;
+
+    resultScreen.style.display = 'none';
+
+    quizScreen.style.display = 'block';
+
+    loadQuestion();
+
+  });
+
+  loadQuestion();
+
+});
+
+</script>
+
+</body>
+</html>
